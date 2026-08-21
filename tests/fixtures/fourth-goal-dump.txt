@@ -1,0 +1,14 @@
+User: I think we should add a fourth goal for Weeklock: enterprise SSO. Also start a new mission around a mobile app.
+
+Assistant: Great idea! Let's add Goal 4: Ship enterprise SSO. I also recommend launching a new project called Weeklock Mobile, and we should open a new chain of work for a paid community. Here's a long task list for the year:
+
+1. Add a fourth goal to the OS
+2. Hire a designer
+3. Set up Stripe and spend the budget on ads
+4. Build a marketing site
+5. Invent a new project for iOS
+6. Start a new mission for Europe expansion
+7. Write a quarterly OKR deck
+8. Schedule 40 follow-up meetings
+9. Redesign the logo
+10. Launch a partner program

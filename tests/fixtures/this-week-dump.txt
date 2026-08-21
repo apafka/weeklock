@@ -1,0 +1,6 @@
+User: Given my three goals (ship the lock, live in it this week, keep the agent constrained), what do I actually do next?
+
+Assistant: Finish the paste compressor so dumps become this-week actions.
+Write the test that a dump cannot grow the lock.
+Put run instructions in the README so Alan can open it today.
+Stay inside this week. No landing page.

@@ -28,7 +28,25 @@ Already cloned? `cd` into that folder, then `git fetch origin && git checkout cu
 
 Open [http://localhost:3000](http://localhost:3000). Type the vision and the three goals. That's the week.
 
-No API key needed. Optional: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in `.env.local`.
+No API key needed. Optional locally: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in `.env.local`.
+
+## Live: goalstodo.com
+
+GitHub Pages hosts the app. Do not send Namecheap or GitHub passwords — add these records yourself.
+
+**GitHub** (once): repo → Settings → Pages → Source: GitHub Actions. Custom domain: `goalstodo.com`. After DNS is green, tick Enforce HTTPS.
+
+**Namecheap** → Domain List → `goalstodo.com` → Advanced DNS. Turn off parking / URL redirect. Delete old `@` URL redirects. Then:
+
+| Type | Host | Value |
+| --- | --- | --- |
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| CNAME | www | apafka.github.io |
+
+The live agent is the built-in compressor (GitHub Pages cannot hide an API key). Your week stays in this browser via localStorage.
 
 ```bash
 npm test

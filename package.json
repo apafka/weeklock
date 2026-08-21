@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test lib/isoWeek.test.ts lib/lock.test.ts lib/state.test.ts"
+    "test": "tsx --test lib/isoWeek.test.ts lib/lock.test.ts lib/state.test.ts",
+    "build:pages": "bash scripts/build-pages.sh"
   },
   "dependencies": {
     "next": "^15.5.2",

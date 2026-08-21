@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AgentPane } from "@/components/AgentPane";
 import { LockPane } from "@/components/LockPane";
+import { askAgent } from "@/lib/clientAgent";
 import {
   STORAGE_KEY,
   acceptProposals,
@@ -63,21 +64,16 @@ export function WeeklockApp() {
       const projectId = project.id;
       setBusy(true);
       try {
-        const res = await fetch("/api/agent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode,
-            message: mode === "chat" ? text : undefined,
-            dump: mode === "compress" ? text : undefined,
-            lock: lockContext(project),
-            history: project.chat.slice(-12).map((m) => ({
-              role: m.role,
-              content: m.content,
-            })),
-          }),
+        const data = await askAgent({
+          mode,
+          message: mode === "chat" ? text : undefined,
+          dump: mode === "compress" ? text : undefined,
+          lock: lockContext(project),
+          history: project.chat.slice(-12).map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
         });
-        const data = (await res.json()) as AgentResponse;
         const reply = data.reply || "No reply.";
         const proposals = Array.isArray(data.proposals)
           ? data.proposals.slice(0, 3)

@@ -5,7 +5,6 @@ import type { Project, ProposedAction } from "@/lib/types";
 
 type Props = {
   project: Project;
-  onName: (name: string) => void;
   onVision: (vision: string) => void;
   onGoal: (index: number, text: string) => void;
   onAddAction: (title: string) => void;
@@ -17,9 +16,14 @@ type Props = {
   busy: boolean;
 };
 
+const GOAL_HINTS = [
+  "First goal — write it today.",
+  "Second goal.",
+  "Third. That's the last one.",
+];
+
 export function LockPane({
   project,
-  onName,
   onVision,
   onGoal,
   onAddAction,
@@ -36,6 +40,8 @@ export function LockPane({
 
   const proposals = project.pendingProposals ?? [];
   const archiveKeys = Object.keys(project.weekArchive).sort().reverse();
+  const blank =
+    !project.vision.trim() && project.goals.every((g) => !g.trim());
 
   function submitAction() {
     onAddAction(draftAction);
@@ -57,13 +63,13 @@ export function LockPane({
   }
 
   return (
-    <main className="pane pane-mid">
-      <input
-        className="project-name"
-        value={project.name}
-        onChange={(e) => onName(e.target.value)}
-        aria-label="Project name"
-      />
+    <main className="lock">
+      {blank ? (
+        <p className="invite">
+          This is empty on purpose. Type the vision and the three goals. That
+          is the week.
+        </p>
+      ) : null}
 
       <section className="section">
         <p className="kicker">Vision</p>
@@ -85,7 +91,7 @@ export function LockPane({
               <textarea
                 value={goal}
                 onChange={(e) => onGoal(i, e.target.value)}
-                placeholder={`Goal ${i + 1}`}
+                placeholder={GOAL_HINTS[i]}
                 aria-label={`Goal ${i + 1}`}
                 rows={2}
               />
@@ -100,7 +106,9 @@ export function LockPane({
           <p className="quiet">{project.thisWeek.isoWeek}</p>
         </div>
         {project.thisWeek.actions.length === 0 ? (
-          <p className="empty">Nothing this week yet.</p>
+          <p className="empty">
+            Nothing this week yet. Add one next action, or paste a dump below.
+          </p>
         ) : (
           <ul className="actions">
             {project.thisWeek.actions.map((a) => (

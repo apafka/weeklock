@@ -3,12 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { AgentPane } from "@/components/AgentPane";
 import { LockPane } from "@/components/LockPane";
-import { ProjectList } from "@/components/ProjectList";
 import {
   STORAGE_KEY,
   acceptProposals,
   addAction,
-  addProject,
   appendChat,
   defaultState,
   dismissProposals,
@@ -17,7 +15,6 @@ import {
   removeAction,
   selectedProject,
   setGoal,
-  setProjectName,
   setVision,
   toggleAction,
   updateById,
@@ -28,6 +25,7 @@ import type { AgentResponse, AppState, ProposedAction } from "@/lib/types";
 export function WeeklockApp() {
   const [state, setState] = useState<AppState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -42,6 +40,15 @@ export function WeeklockApp() {
     if (!state) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  useEffect(() => {
+    if (!agentOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setAgentOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [agentOpen]);
 
   const callAgent = useCallback(
     async (mode: "chat" | "compress", text: string) => {
@@ -109,24 +116,22 @@ export function WeeklockApp() {
   );
 
   if (!state) {
-    return <div className="shell" />;
+    return <div className="page" />;
   }
 
   const project = selectedProject(state);
 
   return (
-    <div className="shell">
-      <ProjectList
-        state={state}
-        onSelect={(id) => setState((s) => (s ? { ...s, selectedProjectId: id } : s))}
-        onAdd={() => setState((s) => (s ? addProject(s, "Untitled") : s))}
-      />
+    <div className="page">
+      <header className="top">
+        <p className="brand">Weeklock</p>
+        <button type="button" className="linkish" onClick={() => setAgentOpen(true)}>
+          Agent
+        </button>
+      </header>
       <LockPane
         project={project}
         busy={busy}
-        onName={(name) =>
-          setState((s) => (s ? updateSelected(s, (p) => setProjectName(p, name)) : s))
-        }
         onVision={(vision) =>
           setState((s) => (s ? updateSelected(s, (p) => setVision(p, vision)) : s))
         }
@@ -152,13 +157,24 @@ export function WeeklockApp() {
           setState((s) => (s ? updateSelected(s, (p) => dismissProposals(p)) : s))
         }
       />
-      <AgentPane
-        messages={project.chat}
-        busy={busy}
-        onSend={(text) => {
-          void callAgent("chat", text);
-        }}
-      />
+      {agentOpen ? (
+        <>
+          <button
+            type="button"
+            className="scrim"
+            aria-label="Close agent"
+            onClick={() => setAgentOpen(false)}
+          />
+          <AgentPane
+            messages={project.chat}
+            busy={busy}
+            onClose={() => setAgentOpen(false)}
+            onSend={(text) => {
+              void callAgent("chat", text);
+            }}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

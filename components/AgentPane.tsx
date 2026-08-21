@@ -7,9 +7,10 @@ type Props = {
   messages: ChatMessage[];
   busy: boolean;
   onSend: (text: string) => void;
+  onClose: () => void;
 };
 
-export function AgentPane({ messages, busy, onSend }: Props) {
+export function AgentPane({ messages, busy, onSend, onClose }: Props) {
   const [draft, setDraft] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -25,8 +26,13 @@ export function AgentPane({ messages, busy, onSend }: Props) {
   }
 
   return (
-    <aside className="pane pane-right">
-      <p className="kicker">Agent</p>
+    <aside className="drawer" aria-label="Agent">
+      <div className="drawer-head">
+        <p className="kicker">Agent</p>
+        <button type="button" className="linkish" onClick={onClose}>
+          Close
+        </button>
+      </div>
       <div className="chat">
         {messages.length === 0 ? (
           <p className="empty">

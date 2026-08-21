@@ -30,7 +30,7 @@ export function emptyProject(name: string, now: Date = new Date()): Project {
 }
 
 export function defaultState(now: Date = new Date()): AppState {
-  const project = emptyProject("Home", now);
+  const project = emptyProject("Weeklock", now);
   return { projects: [project], selectedProjectId: project.id };
 }
 

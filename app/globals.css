@@ -4,7 +4,6 @@
   --ink: #2b2926;
   --muted: #6f6a63;
   --line: #ddd6cb;
-  --accent: #3f5c47;
   --danger: #7a3b2e;
 }
 
@@ -21,10 +20,6 @@ body {
   font-family: system-ui, "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.45;
-}
-
-body {
-  min-width: 960px;
 }
 
 button,
@@ -56,33 +51,29 @@ input[type="text"]:focus {
   border-color: var(--ink);
 }
 
-.shell {
-  display: grid;
-  grid-template-columns: 12.5rem minmax(0, 1fr) 22rem;
+.page {
   min-height: 100vh;
 }
 
-.pane {
-  min-height: 100vh;
-  overflow: auto;
+.top,
+.lock {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 
-.pane-left {
-  padding: 2rem 1.25rem 3rem;
-  border-right: 1px solid var(--line);
-}
-
-.pane-mid {
-  padding: 2.25rem 3.25rem 4rem;
-  background: var(--paper);
-}
-
-.pane-right {
+.top {
   display: flex;
-  flex-direction: column;
-  padding: 2rem 1.25rem 1.25rem;
-  border-left: 1px solid var(--line);
-  max-height: 100vh;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 1.75rem;
+  padding-bottom: 0.5rem;
+}
+
+.lock {
+  padding-top: 1.5rem;
+  padding-bottom: 5rem;
 }
 
 .brand {
@@ -90,7 +81,7 @@ input[type="text"]:focus {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0 0 1.75rem;
+  margin: 0;
 }
 
 .kicker {
@@ -101,26 +92,6 @@ input[type="text"]:focus {
   margin: 0 0 0.45rem;
 }
 
-.project-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.project-list li {
-  margin: 0 0 0.65rem;
-}
-
-.project-list button {
-  text-align: left;
-  color: var(--muted);
-}
-
-.project-list button.is-on {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 .quiet {
   color: var(--muted);
   font-size: 0.92rem;
@@ -128,26 +99,17 @@ input[type="text"]:focus {
 
 .linkish {
   color: var(--muted);
-  margin-top: 1.5rem;
 }
 
 .linkish:hover {
   color: var(--ink);
 }
 
-.project-name {
+.invite {
   font-family: Georgia, "Iowan Old Style", serif;
-  font-size: 1.85rem;
-  border: 0;
-  background: transparent;
-  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1.45;
   margin: 0 0 2rem;
-  width: 100%;
-}
-
-.project-name:focus {
-  outline: none;
-  border-bottom: 1px solid var(--line);
 }
 
 .section {
@@ -297,6 +259,34 @@ details.archive {
 
 details.archive ul {
   padding-left: 1.1rem;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: min(22rem, 100%);
+  height: 100vh;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  padding: 1.5rem 1.15rem 1.15rem;
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
 }
 
 .chat {

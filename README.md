@@ -14,7 +14,23 @@ Alan Pafka's product. Customer zero: Alan.
 
 ## Run
 
+Do this in the Weeklock folder, not in `~`. `package.json` lives in the repo.
+
+Until this lands on `main`, use the app branch:
+
 ```bash
+git clone https://github.com/apafka/weeklock.git
+cd weeklock
+git checkout cursor/weeklock-app-9b5d
+npm install
+npm run dev
+```
+
+If you already cloned, `cd` into that directory first (the one that contains `package.json`), then:
+
+```bash
+git fetch origin
+git checkout cursor/weeklock-app-9b5d
 npm install
 npm run dev
 ```

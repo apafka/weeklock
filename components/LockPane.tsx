@@ -42,6 +42,8 @@ export function LockPane({
   const archiveKeys = Object.keys(project.weekArchive).sort().reverse();
   const blank =
     !project.vision.trim() && project.goals.every((g) => !g.trim());
+  const open = project.thisWeek.actions.filter((a) => !a.done);
+  const done = project.thisWeek.actions.filter((a) => a.done);
 
   function submitAction() {
     onAddAction(draftAction);
@@ -65,13 +67,16 @@ export function LockPane({
   return (
     <main className="lock">
       {blank ? (
-        <p className="invite">
-          This is empty on purpose. Type the vision and the three goals. That
-          is the week.
+        <p className="letter">
+          <strong>Hey Alan—</strong>
+          There’s one place for the week. Type the vision and the three goals.
+          An agent can sit alongside and turn a pasted chat into a few to-dos.
+          It cannot add a fourth goal or start a new mission.{" "}
+          <span className="lock-line">One vision. Three goals. This week.</span>
         </p>
       ) : null}
 
-      <section className="section">
+      <section className="card">
         <p className="kicker">Vision</p>
         <textarea
           className="vision"
@@ -82,7 +87,7 @@ export function LockPane({
         />
       </section>
 
-      <section className="section">
+      <section className="card">
         <p className="kicker">Three goals</p>
         <div className="goals">
           {project.goals.map((goal, i) => (
@@ -100,18 +105,16 @@ export function LockPane({
         </div>
       </section>
 
-      <section className="section">
+      <section className="card">
         <div className="week-head">
-          <p className="kicker">This week</p>
+          <p className="kicker">This week’s to-dos</p>
           <p className="quiet">{project.thisWeek.isoWeek}</p>
         </div>
         {project.thisWeek.actions.length === 0 ? (
-          <p className="empty">
-            Nothing this week yet. Add one next action, or paste a dump below.
-          </p>
+          <p className="empty">Nothing this week yet. Add a to-do, or drop a chat below.</p>
         ) : (
           <ul className="actions">
-            {project.thisWeek.actions.map((a) => (
+            {[...open, ...done].map((a) => (
               <li key={a.id} className={a.done ? "is-done" : ""}>
                 <input
                   type="checkbox"
@@ -130,21 +133,17 @@ export function LockPane({
             ))}
           </ul>
         )}
-        <div className="add-row">
-          <input
-            type="text"
-            value={draftAction}
-            onChange={(e) => setDraftAction(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") submitAction();
-            }}
-            placeholder="Add a next action"
-            aria-label="Add a next action"
-          />
-          <button type="button" className="btn" onClick={submitAction}>
-            Add
-          </button>
-        </div>
+        <input
+          className="add-todo"
+          type="text"
+          value={draftAction}
+          onChange={(e) => setDraftAction(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") submitAction();
+          }}
+          placeholder="Add a to-do"
+          aria-label="Add a to-do"
+        />
         {archiveKeys.length > 0 ? (
           <details className="archive">
             <summary>Earlier weeks</summary>
@@ -167,13 +166,17 @@ export function LockPane({
         ) : null}
       </section>
 
-      <section className="section">
-        <p className="kicker">Paste a dump</p>
+      <section className="card">
+        <p className="kicker">From a chat</p>
+        <p className="empty">
+          Paste a ChatGPT, Grok, or Cursor dump. The agent turns it into 1–3
+          to-dos that already fit this week. You decide what lands.
+        </p>
         <textarea
           className="paste"
           value={dump}
           onChange={(e) => setDump(e.target.value)}
-          placeholder="Paste a ChatGPT / Grok / any chat dump. The agent compresses it into 1–3 next actions that already fit this week."
+          placeholder="Paste the dump here."
           aria-label="Chat dump"
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submitDump();
@@ -186,7 +189,7 @@ export function LockPane({
             onClick={submitDump}
             disabled={busy || !dump.trim()}
           >
-            {busy ? "Compressing…" : "Compress into this week"}
+            {busy ? "Working…" : "Turn into this week’s to-dos"}
           </button>
         </div>
         {project.pendingRefusal ? (
@@ -194,7 +197,7 @@ export function LockPane({
         ) : null}
         {proposals.length > 0 ? (
           <div className="proposals">
-            <p className="kicker">Proposed for this week</p>
+            <p className="kicker">Proposed to-dos</p>
             {proposals.map((p, i) => (
               <label className="proposal" key={`${p.title}-${i}`}>
                 <input
@@ -214,10 +217,10 @@ export function LockPane({
             ))}
             <div className="row">
               <button type="button" className="btn" onClick={accept}>
-                Accept selected
+                Add these to-dos
               </button>
               <button type="button" className="btn ghost" onClick={onDismiss}>
-                None
+                Never mind
               </button>
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 One vision. Three goals. This week.
 
-Alan's week. Not a company OS.
+Basecamp's this-week calm, plus an agent invited in — not agent hysteria. Alan's week. Not a company OS.
 
 ## The lock
 

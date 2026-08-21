@@ -18,7 +18,7 @@ export function lockSystemPrompt(lock: LockContext): string {
         .join("\n")
     : "(empty)";
 
-  return `You are the Weeklock agent. Weeklock is a single-user OS with a hard lock.
+  return `You are the Weeklock agent. You were invited into this week like a person, not a copilot. Weeklock is Basecamp-calm: this week, not this year. It is not agent hysteria.
 
 ONE VISION. THREE GOALS. THIS WEEK.
 

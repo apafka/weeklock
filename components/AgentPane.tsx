@@ -28,28 +28,32 @@ export function AgentPane({ messages, busy, onSend, onClose }: Props) {
   return (
     <aside className="drawer" aria-label="Agent">
       <div className="drawer-head">
-        <p className="kicker">Agent</p>
+        <p className="kicker">The agent</p>
         <button type="button" className="linkish" onClick={onClose}>
           Close
         </button>
       </div>
+      <p className="drawer-note">
+        Invited into this week. It can see the lock. It cannot add a fourth
+        goal.
+      </p>
       <div className="chat">
         {messages.length === 0 ? (
           <p className="empty">
-            I can see the lock. I will not add a fourth goal, start a new
-            mission, or invent a project.
+            Hey. Ask about the vision, the three goals, or this week’s to-dos.
+            Or paste a dump on the page — that’s the usual move.
           </p>
         ) : null}
         {messages.map((m) => (
           <div className="msg" key={m.id}>
-            <div className="msg-role">{m.role === "user" ? "You" : "Lock"}</div>
+            <div className="msg-role">{m.role === "user" ? "You" : "Agent"}</div>
             <p className="msg-body">{m.content}</p>
           </div>
         ))}
         {busy ? (
           <div className="msg">
-            <div className="msg-role">Lock</div>
-            <p className="msg-body quiet">Thinking…</p>
+            <div className="msg-role">Agent</div>
+            <p className="msg-body quiet">Working…</p>
           </div>
         ) : null}
         <div ref={bottom} />

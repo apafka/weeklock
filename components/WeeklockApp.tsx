@@ -42,13 +42,19 @@ export function WeeklockApp() {
   }, [state]);
 
   useEffect(() => {
-    if (!agentOpen) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setAgentOpen(false);
+      if (e.key.toLowerCase() !== "s" || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      e.preventDefault();
+      setAgentOpen((open) => !open);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [agentOpen]);
+  }, []);
 
   const callAgent = useCallback(
     async (mode: "chat" | "compress", text: string) => {
@@ -124,10 +130,30 @@ export function WeeklockApp() {
   return (
     <div className="page">
       <header className="top">
-        <p className="brand">Weeklock</p>
-        <button type="button" className="linkish" onClick={() => setAgentOpen(true)}>
-          Agent
-        </button>
+        <div className="brand-wrap">
+          <svg
+            className="mark"
+            width="28"
+            height="18"
+            viewBox="0 0 28 18"
+            aria-hidden="true"
+          >
+            <path fill="#3f8f55" d="M0 18 8 6l5 7 3-4 12 9H0z" />
+            <path fill="#2f7a45" d="M4 18 12 5l4 6 4-5 8 12H4z" />
+          </svg>
+          <p className="brand">Weeklock</p>
+        </div>
+        <div className="top-right">
+          <span className="quiet">{project.thisWeek.isoWeek}</span>
+          <button
+            type="button"
+            className="linkish"
+            onClick={() => setAgentOpen(true)}
+            title="Shift+S"
+          >
+            Agent <span className="kbd">⇧S</span>
+          </button>
+        </div>
       </header>
       <LockPane
         project={project}

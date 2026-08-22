@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AgentPane } from "@/components/AgentPane";
+import { Gate } from "@/components/Gate";
 import { LockPane } from "@/components/LockPane";
+import { currentUsername, signOut, storageKeyFor } from "@/lib/auth";
 import { askAgent } from "@/lib/clientAgent";
 import {
   STORAGE_KEY,
@@ -24,23 +26,34 @@ import {
 import type { AgentResponse, AppState, ProposedAction } from "@/lib/types";
 
 export function WeeklockApp() {
+  const [username, setUsername] = useState<string | null | undefined>(undefined);
   const [state, setState] = useState<AppState | null>(null);
   const [busy, setBusy] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
 
   useEffect(() => {
+    setUsername(currentUsername());
+  }, []);
+
+  useEffect(() => {
+    if (!username) {
+      setState(null);
+      return;
+    }
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const namespaced = localStorage.getItem(storageKeyFor(username));
+      const legacy = localStorage.getItem(STORAGE_KEY);
+      const raw = namespaced ?? legacy;
       setState(normalizeState(raw ? JSON.parse(raw) : null));
     } catch {
       setState(defaultState());
     }
-  }, []);
+  }, [username]);
 
   useEffect(() => {
-    if (!state) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
+    if (!state || !username) return;
+    localStorage.setItem(storageKeyFor(username), JSON.stringify(state));
+  }, [state, username]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -117,6 +130,12 @@ export function WeeklockApp() {
     [state],
   );
 
+  if (username === undefined) {
+    return <div className="page" />;
+  }
+  if (!username) {
+    return <Gate onSignedIn={setUsername} />;
+  }
   if (!state) {
     return <div className="page" />;
   }
@@ -141,6 +160,7 @@ export function WeeklockApp() {
         </div>
         <div className="top-right">
           <span className="quiet">{project.thisWeek.isoWeek}</span>
+          <span className="quiet">{username}</span>
           <button
             type="button"
             className="linkish"
@@ -148,6 +168,17 @@ export function WeeklockApp() {
             title="Shift+S"
           >
             Agent <span className="kbd">⇧S</span>
+          </button>
+          <button
+            type="button"
+            className="linkish"
+            onClick={() => {
+              signOut();
+              setUsername(null);
+              setState(null);
+            }}
+          >
+            Sign out
           </button>
         </div>
       </header>

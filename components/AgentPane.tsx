@@ -8,9 +8,10 @@ type Props = {
   busy: boolean;
   onSend: (text: string) => void;
   onClose: () => void;
+  embedded?: boolean;
 };
 
-export function AgentPane({ messages, busy, onSend, onClose }: Props) {
+export function AgentPane({ messages, busy, onSend, onClose, embedded }: Props) {
   const [draft, setDraft] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -26,7 +27,7 @@ export function AgentPane({ messages, busy, onSend, onClose }: Props) {
   }
 
   return (
-    <aside className="drawer" aria-label="Agent">
+    <aside className={embedded ? "agent-embed" : "drawer"} aria-label="Agent">
       <div className="drawer-head">
         <p className="kicker">The agent</p>
         <button type="button" className="linkish" onClick={onClose}>

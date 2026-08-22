@@ -4,6 +4,7 @@ import {
   type AppState,
   type ChatMessage,
   type Goals,
+  type Note,
   type Project,
   type ProposedAction,
   type WeekAction,
@@ -23,15 +24,15 @@ export function emptyProject(name: string, now: Date = new Date()): Project {
     goals: ["", "", ""],
     thisWeek: { isoWeek: getIsoWeek(now), actions: [] },
     weekArchive: {},
+    notes: [],
     chat: [],
     pendingProposals: null,
     pendingRefusal: null,
   };
 }
 
-export function defaultState(now: Date = new Date()): AppState {
-  const project = emptyProject("Weeklock", now);
-  return { projects: [project], selectedProjectId: project.id };
+export function defaultState(_now: Date = new Date()): AppState {
+  return { projects: [], selectedProjectId: "" };
 }
 
 function asGoals(raw: unknown): Goals {
@@ -96,6 +97,22 @@ export function normalizeProject(raw: unknown, now: Date = new Date()): Project 
       weekArchive[key] = asActions(value);
     }
   }
+  const notes: Note[] = [];
+  if (Array.isArray(rec.notes)) {
+    for (const item of rec.notes) {
+      if (!item || typeof item !== "object") continue;
+      const n = item as Record<string, unknown>;
+      const title = typeof n.title === "string" ? n.title.trim() : "";
+      const body = typeof n.body === "string" ? n.body : "";
+      if (!title && !body) continue;
+      notes.push({
+        id: typeof n.id === "string" && n.id ? n.id : uid(),
+        title: title || "Note",
+        body,
+        createdAt: typeof n.createdAt === "number" ? n.createdAt : Date.now(),
+      });
+    }
+  }
   const chat: ChatMessage[] = [];
   if (Array.isArray(rec.chat)) {
     for (const item of rec.chat) {
@@ -140,6 +157,7 @@ export function normalizeProject(raw: unknown, now: Date = new Date()): Project 
     goals: asGoals(rec.goals),
     thisWeek: { isoWeek, actions: asActions(thisWeekRaw.actions) },
     weekArchive,
+    notes,
     chat,
     pendingProposals,
     pendingRefusal:
@@ -165,7 +183,7 @@ export function normalizeState(raw: unknown, now: Date = new Date()): AppState {
   return { projects, selectedProjectId: selected };
 }
 
-export function selectedProject(state: AppState): Project {
+export function selectedProject(state: AppState): Project | undefined {
   return (
     state.projects.find((p) => p.id === state.selectedProjectId) ??
     state.projects[0]
@@ -300,6 +318,28 @@ export function addProject(state: AppState, name: string): AppState {
     projects: [...state.projects, project],
     selectedProjectId: project.id,
   };
+}
+
+export function removeProject(state: AppState, id: string): AppState {
+  const projects = state.projects.filter((p) => p.id !== id);
+  const selectedProjectId =
+    state.selectedProjectId === id ? (projects[0]?.id ?? "") : state.selectedProjectId;
+  return { projects, selectedProjectId };
+}
+
+export function addNote(project: Project, title: string, body: string): Project {
+  const t = title.trim() || "Note";
+  const note: Note = {
+    id: uid(),
+    title: t.slice(0, 80),
+    body: body.trim(),
+    createdAt: Date.now(),
+  };
+  return { ...project, notes: [note, ...project.notes] };
+}
+
+export function removeNote(project: Project, id: string): Project {
+  return { ...project, notes: project.notes.filter((n) => n.id !== id) };
 }
 
 export function lockContext(project: Project) {

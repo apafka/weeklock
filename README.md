@@ -26,7 +26,7 @@ npm run dev
 
 Already cloned? `cd` into that folder, then `git fetch origin && git checkout cursor/weeklock-app-9b5d`.
 
-Open [http://localhost:3000](http://localhost:3000). Create an account (try username `pfk`), then type the vision and the three goals. That's the week. Passwords stay in this browser — they are not in the GitHub repo.
+Open [http://localhost:3000](http://localhost:3000). Create an account, then: home → a project → a tool (the lock, to-dos, notes, agent). Passwords stay in this browser — they are not in the GitHub repo.
 
 No API key needed. Optional locally: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in `.env.local`.
 

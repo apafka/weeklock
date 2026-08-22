@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 import {
   acceptProposals,
   addAction,
-  defaultState,
+  addProject,
+  emptyProject,
   normalizeProject,
   rolloverWeek,
   setGoal,
@@ -11,14 +12,13 @@ import {
 import type { Project } from "./types";
 
 function projectAt(week: string): Project {
-  const state = defaultState(new Date(2026, 7, 17)); // 2026-W34
-  const p = state.projects[0];
+  const p = emptyProject("Test", new Date(2026, 7, 17));
   return { ...p, thisWeek: { isoWeek: week, actions: p.thisWeek.actions } };
 }
 
 describe("state lock", () => {
   it("setGoal ignores index 3 so a fourth goal cannot be stored", () => {
-    const p = defaultState().projects[0];
+    const p = emptyProject("Test");
     const next = setGoal(p, 3, "Enterprise SSO");
     assert.deepEqual(next.goals, ["", "", ""]);
     assert.equal(next.goals.length, 3);
@@ -36,12 +36,13 @@ describe("state lock", () => {
     assert.ok(p);
     assert.deepEqual(p.goals, ["A", "B", "C"]);
     assert.equal(p.goals.length, 3);
+    assert.ok(Array.isArray(p.notes));
   });
 
   it("a new ISO week archives last week and starts empty", () => {
     let p = projectAt("2026-W33");
     p = addAction(p, "Finish last week's note");
-    const next = rolloverWeek(p, new Date(2026, 7, 17)); // 2026-W34
+    const next = rolloverWeek(p, new Date(2026, 7, 17));
     assert.equal(next.thisWeek.isoWeek, "2026-W34");
     assert.equal(next.thisWeek.actions.length, 0);
     assert.equal(next.weekArchive["2026-W33"]?.length, 1);
@@ -49,12 +50,19 @@ describe("state lock", () => {
   });
 
   it("acceptProposals only appends This Week actions", () => {
-    const p = defaultState().projects[0];
+    const p = emptyProject("Test");
     const next = acceptProposals(p, [
       { title: "Write the refusal test", why: "The lock is the product." },
     ]);
     assert.equal(next.thisWeek.actions.length, 1);
     assert.deepEqual(next.goals, p.goals);
     assert.equal(next.pendingProposals, null);
+  });
+
+  it("addProject starts empty with no fake companies", () => {
+    const next = addProject({ projects: [], selectedProjectId: "" }, "Website");
+    assert.equal(next.projects.length, 1);
+    assert.equal(next.projects[0].name, "Website");
+    assert.deepEqual(next.projects[0].goals, ["", "", ""]);
   });
 });

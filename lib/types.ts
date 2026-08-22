@@ -28,6 +28,13 @@ export type ChatMessage = {
   refused?: boolean;
 };
 
+export type Note = {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: number;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -35,10 +42,13 @@ export type Project = {
   goals: Goals;
   thisWeek: ThisWeek;
   weekArchive: Record<string, WeekAction[]>;
+  notes: Note[];
   chat: ChatMessage[];
   pendingProposals: ProposedAction[] | null;
   pendingRefusal: string | null;
 };
+
+export type ToolId = "lock" | "todos" | "notes" | "agent";
 
 export type AppState = {
   projects: Project[];

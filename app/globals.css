@@ -468,8 +468,21 @@ details.archive ul {
 .tool-card {
   text-align: left;
   margin: 0;
+  width: 100%;
+}
+
+.project-card-open,
+.tool-card {
   cursor: pointer;
   width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.delete-project {
+  margin-top: 1.5rem;
 }
 
 .project-card-name {

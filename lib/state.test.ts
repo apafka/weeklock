@@ -6,6 +6,7 @@ import {
   addProject,
   emptyProject,
   normalizeProject,
+  removeProject,
   rolloverWeek,
   setGoal,
 } from "./state";
@@ -64,5 +65,16 @@ describe("state lock", () => {
     assert.equal(next.projects.length, 1);
     assert.equal(next.projects[0].name, "Website");
     assert.deepEqual(next.projects[0].goals, ["", "", ""]);
+  });
+
+  it("removeProject drops the project and clears selection if it was open", () => {
+    let state = addProject({ projects: [], selectedProjectId: "" }, "Keep");
+    state = addProject(state, "Gone");
+    const gone = state.projects.find((p) => p.name === "Gone");
+    assert.ok(gone);
+    const next = removeProject(state, gone.id);
+    assert.equal(next.projects.length, 1);
+    assert.equal(next.projects[0].name, "Keep");
+    assert.equal(next.selectedProjectId, next.projects[0].id);
   });
 });

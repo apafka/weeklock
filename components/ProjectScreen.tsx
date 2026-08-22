@@ -6,9 +6,10 @@ type Props = {
   project: Project;
   onOpenTool: (tool: ToolId) => void;
   onName: (name: string) => void;
+  onDelete: () => void;
 };
 
-export function ProjectScreen({ project, onOpenTool, onName }: Props) {
+export function ProjectScreen({ project, onOpenTool, onName, onDelete }: Props) {
   const openTodos = project.thisWeek.actions.filter((a) => !a.done).length;
   const tools: { id: ToolId; label: string; blurb: string }[] = [
     {
@@ -59,6 +60,17 @@ export function ProjectScreen({ project, onOpenTool, onName }: Props) {
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        className="linkish delete-project"
+        onClick={() => {
+          if (window.confirm(`Delete “${project.name}”? This cannot be undone.`)) {
+            onDelete();
+          }
+        }}
+      >
+        Delete this project
+      </button>
     </main>
   );
 }

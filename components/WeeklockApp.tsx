@@ -23,6 +23,7 @@ import {
   normalizeState,
   removeAction,
   removeNote,
+  removeProject,
   selectedProject,
   setGoal,
   setProjectName,
@@ -221,6 +222,9 @@ export function WeeklockApp() {
             setScreen("project");
             setTool(null);
           }}
+          onDelete={(id) => {
+            setState((s) => (s ? removeProject(s, id) : s));
+          }}
         />
       ) : project && !tool ? (
         <ProjectScreen
@@ -229,6 +233,12 @@ export function WeeklockApp() {
           onName={(name) =>
             setState((s) => (s ? updateSelected(s, (p) => setProjectName(p, name)) : s))
           }
+          onDelete={() => {
+            const id = project.id;
+            setState((s) => (s ? removeProject(s, id) : s));
+            setScreen("home");
+            setTool(null);
+          }}
         />
       ) : project && tool ? (
         <main className="lock">

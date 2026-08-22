@@ -8,9 +8,10 @@ type Props = {
   state: AppState;
   onOpen: (id: string) => void;
   onCreate: (name: string) => void;
+  onDelete: (id: string) => void;
 };
 
-export function HomeScreen({ username, state, onOpen, onCreate }: Props) {
+export function HomeScreen({ username, state, onOpen, onCreate, onDelete }: Props) {
   const [name, setName] = useState("");
 
   return (
@@ -57,19 +58,31 @@ export function HomeScreen({ username, state, onOpen, onCreate }: Props) {
           {state.projects.map((p) => {
             const left = p.thisWeek.actions.filter((a) => !a.done).length;
             return (
-              <button
-                type="button"
-                className="card project-card"
-                key={p.id}
-                onClick={() => onOpen(p.id)}
-              >
-                <p className="project-card-name">{p.name}</p>
-                <p className="quiet">
-                  {p.thisWeek.isoWeek}
-                  {left ? ` · ${left} open to-do${left === 1 ? "" : "s"}` : ""}
-                </p>
-                {p.vision ? <p className="why">{p.vision}</p> : null}
-              </button>
+              <div className="card project-card" key={p.id}>
+                <button
+                  type="button"
+                  className="project-card-open"
+                  onClick={() => onOpen(p.id)}
+                >
+                  <p className="project-card-name">{p.name}</p>
+                  <p className="quiet">
+                    {p.thisWeek.isoWeek}
+                    {left ? ` · ${left} open to-do${left === 1 ? "" : "s"}` : ""}
+                  </p>
+                  {p.vision ? <p className="why">{p.vision}</p> : null}
+                </button>
+                <button
+                  type="button"
+                  className="linkish"
+                  onClick={() => {
+                    if (window.confirm(`Delete “${p.name}”? This cannot be undone.`)) {
+                      onDelete(p.id);
+                    }
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
             );
           })}
         </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Weeklock",
+  title: "Goals To Do",
   description: "One vision. Three goals. This week.",
 };
 
